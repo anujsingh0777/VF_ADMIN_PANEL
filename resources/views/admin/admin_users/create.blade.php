@@ -1,0 +1,91 @@
+@extends('layouts.admin')
+
+@section('content')
+
+<div class="container-fluid">
+
+    <h4 class="mb-4">Add Admin User</h4>
+
+    <form method="POST" action="{{ route('admin.admin_users.store') }}" enctype="multipart/form-data">
+        @csrf
+
+        @foreach($form->schema as $section)
+
+            @php
+                $name = Str::slug($section['section_label'], '_');
+            @endphp
+
+            <div class="mb-3">
+                <label class="form-label">
+                    {{ $section['section_label'] }}
+                </label>
+
+                {{-- TEXT / PASSWORD --}}
+                @if($section['type'] == 'text')
+                    <input type="text"
+                           name="{{ $name }}"
+                           class="form-control"
+                           value="{{ old($name) }}">
+                @endif
+
+                {{-- IMAGE --}}
+                    @if($type == 'image')
+
+                        <input type="file"
+                            name="{{ $name }}"
+                            class="form-control">
+
+                        {{-- Edit Page Preview --}}
+                        @if(isset($user) && !empty($user->$name))
+                            <div class="mt-2">
+                                <img src="{{ asset('storage/'.$user->$name) }}"
+                                    width="120"
+                                    class="img-thumbnail">
+                            </div>
+                        @endif
+
+                    @endif
+
+                {{-- RADIO --}}
+                @if($section['type'] == 'radio')
+                    @foreach($section['options'] as $option)
+                        <div class="form-check">
+                            <input type="radio"
+                                   name="{{ $name }}"
+                                   value="{{ $option }}"
+                                   class="form-check-input">
+                            <label class="form-check-label">
+                                {{ $option }}
+                            </label>
+                        </div>
+                    @endforeach
+                @endif
+
+                {{-- DROPDOWN --}}
+                @if($section['type'] == 'dropdown')
+                    <select name="{{ $name }}" class="form-select">
+                        @foreach($section['options'] as $option)
+                            <option value="{{ $option }}">
+                                {{ $option }}
+                            </option>
+                        @endforeach
+                    </select>
+                @endif
+
+                @error($name)
+                    <small class="text-danger">{{ $message }}</small>
+                @enderror
+
+            </div>
+
+        @endforeach
+
+        <button class="btn btn-success">
+            Save
+        </button>
+
+    </form>
+
+</div>
+
+@endsection
