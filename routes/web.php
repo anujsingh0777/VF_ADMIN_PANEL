@@ -21,8 +21,9 @@ Route::post('/logout', [AuthController::class,'logout'])->name('logout');
 
 
 #Auth::routes();
-
-Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index']);
+Route::middleware('auth:admin')->group(function () {
+       Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index']);
+});
 
 
 
@@ -49,8 +50,13 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
         ->name('friend-categories.toggle');
     Route::resource('friend-characters', App\Http\Controllers\Admin\FriendCharactersController::class);
     Route::get('friend-characters/{id}/toggle',
-        [FriendCharactersController::class, 'toggle'])
+        [App\Http\Controllers\Admin\FriendCharactersController::class, 'toggle'])
         ->name('friend-characters.toggle');
+    Route::resource('configurations', App\Http\Controllers\Admin\ConfigurationController::class);
+    Route::get('configurations/{id}/toggle',
+        [App\Http\Controllers\Admin\ConfigurationController::class, 'toggle'])
+        ->name('configurations.toggle');
+    
 });
 });
 
