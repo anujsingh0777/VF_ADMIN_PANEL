@@ -6,7 +6,7 @@
 
     <h4 class="mb-4">Edit Friend Category</h4>
 
-    <form method="POST" action="{{ route('friend-categories.update', $user->_id ?? $user->id) }}">
+    <form method="POST" action="{{ route('friend-categories.update', $user->_id ?? $user->id) }}" enctype="multipart/form-data">
         @csrf
         @method('PUT')
 
@@ -32,6 +32,25 @@
                            class="form-control"
                            value="{{ strtolower($section['section_label']) != 'password' ? $value : '' }}">
                 @endif
+
+
+                {{-- IMAGE --}}
+                    @if($section['type'] == 'image')
+
+                        <input type="file"
+                            name="{{ $name }}"
+                            class="form-control">
+
+                        {{-- Edit Page Preview --}}
+                        @if(isset($user) && !empty($user->$name))
+                            <div class="mt-2">
+                                <img src="{{ asset('storage/'.$user->$name) }}"
+                                    width="120"
+                                    class="img-thumbnail">
+                            </div>
+                        @endif
+
+                    @endif
 
 
 
