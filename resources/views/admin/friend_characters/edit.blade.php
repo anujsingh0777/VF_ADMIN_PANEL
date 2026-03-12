@@ -4,104 +4,147 @@
 
 <div class="container-fluid">
 
-    <h4 class="mb-4">Edit Friend Character</h4>
+<h4 class="mb-4">Edit Friend Character</h4>
 
-    <form method="POST" action="{{ route('friend-characters.update', $user->_id ?? $user->id) }}">
-        @csrf
-        @method('PUT')
+<form method="POST"
+      action="{{ route('friend-characters.update', $user->_id ?? $user->id) }}"
+      enctype="multipart/form-data">
 
-        @foreach($form->schema as $section)
+    @csrf
+    @method('PUT')
 
-            @php
-                $name = Str::slug($section['section_label'], '_');
-                $type = $section['type'] ?? 'text';
-                $value = old($name, $user->$name ?? '');
-                
-            @endphp
+    @foreach($form->schema as $section)
 
-            <div class="mb-3">
+        @php
+            $name = Str::slug($section['section_label'], '_');
+            $type = $section['type'] ?? 'text';
+            $value = old($name, $user->$name ?? '');
+        @endphp
 
-                <label class="form-label fw-bold">
-                    {{ $section['section_label'] }}
-                </label>
+        <div class="mb-3">
 
-                {{-- TEXT --}}
-                @if($type == 'text')
-                    <input type="text"
-                           name="{{ $name }}"
-                           class="form-control"
-                           value="{{ strtolower($section['section_label']) != 'password' ? $value : '' }}">
-                @endif
+            <label class="form-label fw-bold">
+                {{ $section['section_label'] }}
+            </label>
 
 
-
-                {{-- RADIO --}}
-                @if($type == 'radio' && !empty($section['options']))
-                    @foreach($section['options'] as $option)
-                        <div class="form-check">
-                            <input type="radio"
-                                   name="{{ $name }}"
-                                   value="{{ $option }}"
-                                   class="form-check-input"
-                                   {{strtolower($user->is_active) == strtolower($option) ? 'checked' : ''}}>
-                            <label class="form-check-label">
-                                {{ $option }}
-                            </label>
-                        </div>
-                    @endforeach
-                @endif
+            {{-- TEXT --}}
+            @if($type == 'text')
+                <input type="text"
+                       name="{{ $name }}"
+                       class="form-control"
+                       value="{{ strtolower($section['section_label']) != 'password' ? $value : '' }}">
+            @endif
 
 
-                {{-- DROPDOWN --}}
-                @if($type == 'dropdown' && !empty($section['options']))
-                    <select name="{{ $name }}" class="form-select">
-                        @foreach($section['options'] as $option)
-                            <option value="{{ $option }}"
-                                {{ $value == $option ? 'selected' : '' }}>
-                                {{ $option }}
-                            </option>
-                        @endforeach
-                    </select>
-                @endif
+            {{-- TEXTAREA --}}
+            @if($type == 'textarea')
+                <textarea name="{{ $name }}"
+                          class="form-control"
+                          rows="4">{{ $value }}</textarea>
+            @endif
 
 
-                {{-- CHECKBOX --}}
-                @if($type == 'checkbox' && !empty($section['options']))
-                    @php
-                        $selectedValues = is_array($value) ? $value : explode(',', $value);
-                    @endphp
+            {{-- RADIO --}}
+            @if($type == 'radio' && !empty($section['options']))
+                @foreach($section['options'] as $option)
+                    <div class="form-check">
+                        <input type="radio"
+                               name="{{ $name }}"
+                               value="{{ $option }}"
+                               class="form-check-input"
+                               {{ strtolower($value) == strtolower($option) ? 'checked' : '' }}>
+
+                        <label class="form-check-label">
+                            {{ $option }}
+                        </label>
+                    </div>
+                @endforeach
+            @endif
+
+
+            {{-- DROPDOWN --}}
+            @if($type == 'dropdown' && !empty($section['options']))
+                <select name="{{ $name }}" class="form-select">
+
+                    <option value="">Select {{ $section['section_label'] }}</option>
 
                     @foreach($section['options'] as $option)
-                        <div class="form-check">
-                            <input type="checkbox"
-                                   name="{{ $name }}[]"
-                                   value="{{ $option }}"
-                                   class="form-check-input"
-                                   {{ in_array($option, $selectedValues) ? 'checked' : '' }}>
-                            <label class="form-check-label">
-                                {{ $option }}
-                            </label>
-                        </div>
+
+                        <option value="{{ $option }}"
+                            {{ $value == $option ? 'selected' : '' }}>
+                            {{ $option }}
+                        </option>
+
                     @endforeach
+
+                </select>
+            @endif
+
+
+            {{-- CHECKBOX --}}
+            @if($type == 'checkbox' && !empty($section['options']))
+
+                @php
+                    $selectedValues = is_array($value) ? $value : explode(',', $value);
+                @endphp
+
+                @foreach($section['options'] as $option)
+
+                    <div class="form-check">
+
+                        <input type="checkbox"
+                               name="{{ $name }}[]"
+                               value="{{ $option }}"
+                               class="form-check-input"
+                               {{ in_array($option, $selectedValues) ? 'checked' : '' }}>
+
+                        <label class="form-check-label">
+                            {{ $option }}
+                        </label>
+
+                    </div>
+
+                @endforeach
+
+            @endif
+
+
+            {{-- FILE / IMAGE --}}
+            @if($type == 'file')
+
+                <input type="file"
+                       name="{{ $name }}"
+                       class="form-control">
+
+                @if(!empty($value))
+                    <div class="mt-2">
+                        <img src="{{ asset('storage/'.$user->$name) }}"
+                             width="80"
+                             class="rounded">
+                    </div>
                 @endif
 
+            @endif
 
-                {{-- VALIDATION ERROR --}}
-                @error($name)
-                    <small class="text-danger">
-                        {{ $message }}
-                    </small>
-                @enderror
 
-            </div>
+            {{-- VALIDATION ERROR --}}
+            @error($name)
+                <small class="text-danger">
+                    {{ $message }}
+                </small>
+            @enderror
 
-        @endforeach
+        </div>
 
-        <button type="submit" class="btn btn-success">
-            Update
-        </button>
+    @endforeach
 
-    </form>
+    <button type="submit" class="btn btn-success">
+        Update
+    </button>
+
+</form>
+
 
 </div>
 

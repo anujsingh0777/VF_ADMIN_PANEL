@@ -13,6 +13,16 @@ class FriendCharacter extends Model
         'avatar',
         'category_id',
         'system_prompt',
-        'greeting'
+        'greeting_message',
+        'title',
+        'status',
+        'serial_no',
+    'is_active',
+    
     ];
+    // Relationship
+    public function category()
+    {
+        return $this->belongsTo(FriendCategory::class, 'category_id', '_id');
+    }
 }
