@@ -10,14 +10,13 @@ class User extends Authenticatable
     protected $collection = 'users';
 
     protected $fillable = [
-        'name',
-        'email',
-        'password',
-        'role',
-        'is_active'
+        'phone',
+        'is_logged_in',
+        'is_active',
     ];
 
     protected $casts = [
-        'is_active' => 'boolean'
+        'is_active' => 'boolean',
+        'is_logged_in' => 'boolean',
     ];
 }

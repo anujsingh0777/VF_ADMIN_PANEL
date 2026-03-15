@@ -56,6 +56,10 @@ Route::middleware('auth:admin')->prefix('admin')->group(function () {
     Route::get('configurations/{id}/toggle',
         [App\Http\Controllers\Admin\ConfigurationController::class, 'toggle'])
         ->name('configurations.toggle');
+    Route::resource('app-users', App\Http\Controllers\Admin\UserController::class);
+    Route::get('app-users/{id}/toggle',
+        [App\Http\Controllers\Admin\UserController::class, 'toggle'])
+        ->name('app-users.toggle');
     
 });
 });

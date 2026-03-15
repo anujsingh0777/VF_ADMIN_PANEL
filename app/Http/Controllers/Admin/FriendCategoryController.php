@@ -42,17 +42,14 @@ class FriendcategoryController extends Controller
 
         $field = Str::slug($section['section_label'], '_');
         if ($section['type'] === 'image' && $request->hasFile($field)) {
-            $filename = time().'_'.$file->getClientOriginalName();
           $path = $request->file($field)
-                        ->store('friend_characters',$filename ,'public');
+                        ->store('admin_users', 'public');
            $validated[$field] = $path;
         }else if(!empty($section['validation_rules'])) {
             $rules[$field] = explode('|', $section['validation_rules']);
         }
-        
     }
     print_r($rules);
-   
     $validated = $request->validate($rules);
 
     // Password hash
@@ -124,10 +121,9 @@ class FriendcategoryController extends Controller
         }
 
         $path = $request->file($field)
-                        ->store('friend_characters',$filename ,'public');
+                        ->store('admin_users', 'public');
 
         $validated[$field] = $path;
-
     }else if(!empty($section['validation_rules'])) {
             $rules[$field] = explode('|', $section['validation_rules']);
         }
