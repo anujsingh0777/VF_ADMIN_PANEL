@@ -8,13 +8,15 @@ use Illuminate\Http\Request;
 use App\Models\Form;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use App\Models\FriendCategory;
 
 class FriendCharactersController extends Controller
 {
     public function index()
     {
-        $admins = FriendCharacter::all();
+        //$admins = FriendCharacter::all();
         //dd($admins);
+         $admins = FriendCharacter::with('category')->get();
         return view('admin.friend_characters.index', compact('admins'));
     }
 
@@ -24,7 +26,10 @@ class FriendCharactersController extends Controller
         $form = Form::where('category', 'adminpage')
             ->where('title', 'friend-character-add-edit')
             ->firstOrFail();
+ // GET CATEGORY LIST
+    $categories = FriendCategory::all();
 
+    return view('admin.friend_characters.create', compact('form','categories'));
         return view('admin.friend_characters.create', compact('form'));
     }
 
@@ -52,6 +57,18 @@ class FriendCharactersController extends Controller
     print_r($rules);
     $validated = $request->validate($rules);
 
+    // ✅ Save Category
+    $validated['category_id'] = $request->category_id;
+
+    if (isset($validated['status'])) {
+        $validated['is_active'] = strtolower($validated['status']);
+    }
+
+    FriendCharacter::create($validated);
+
+    return redirect()->route('friend-characters.index')
+        ->with('success', 'Friend character created successfully');
+
     // Password hash
     
 
@@ -75,8 +92,10 @@ class FriendCharactersController extends Controller
     public function toggle($id)
     {
         $admin = FriendCharacter::find($id);
-        $admin->is_active = strtolower($admin->is_active) === 'active' ? 'inactive' : 'active';
-        $admin->save();
+        if (!$admin) { return back()->with('error', 'Category not found'); }
+        // $admin->is_active = strtolower($admin->is_active) === 'active' ? 'inactive' : 'active';
+        // $admin->save();
+        $admin->is_active = strtolower($admin->is_active) == 'active' ? 'inactive' : 'active'; $admin->save(); return back()->with('success', 'Status updated');
 
         return back();
     }
@@ -95,8 +114,9 @@ class FriendCharactersController extends Controller
             ->firstOrFail();
 
         $user = FriendCharacter::findOrFail($id);
+         $categories = FriendCategory::all();
 
-        return view('admin.friend_characters.edit', compact('form','user'));
+        return view('admin.friend_characters.edit', compact('form','user','categories'));
     }
 
     public function update(Request $request, $id)
@@ -124,6 +144,7 @@ class FriendCharactersController extends Controller
                         ->store('admin_users', 'public');
 
         $validated[$field] = $path;
+
     }else if(!empty($section['validation_rules'])) {
             $rules[$field] = explode('|', $section['validation_rules']);
         }
@@ -133,7 +154,10 @@ class FriendCharactersController extends Controller
     
     $validated = $request->validate($rules);
     
-    
+    // update category
+$validated['category_id'] = $request->category_id;
+
+FriendCharacter::findOrFail($id)->update($validated);
 
     if (isset($validated['status'])) {
        $validated['is_active'] = strtolower($validated['status']);

@@ -42,16 +42,16 @@ class FriendcategoryController extends Controller
 
         $field = Str::slug($section['section_label'], '_');
         if ($section['type'] === 'image' && $request->hasFile($field)) {
-          $imageName = time().'_'.uniqid().'.'.$request->icon->extension();
-          $path = $request->file($field)->storeAs('friend_categories', $imageName, 'public');
-          
+          $path = $request->file($field)
+                        ->store('admin_users', 'public');
+           $validated[$field] = $path;
         }else if(!empty($section['validation_rules'])) {
             $rules[$field] = explode('|', $section['validation_rules']);
         }
     }
-   
+    print_r($rules);
     $validated = $request->validate($rules);
-    $validated['icon'] = $path;
+
     // Password hash
     
 
@@ -106,8 +106,7 @@ class FriendcategoryController extends Controller
         ->firstOrFail();
 
     $rules = [];
-    // dd($request->all());
-    //dd($form->schema);
+
     foreach ($form->schema as $section) {
         $field = Str::slug($section['section_label'], '_');
         if(strtolower($section['section_label']) == 'password' && !$request->password ){
@@ -115,33 +114,31 @@ class FriendcategoryController extends Controller
         }
 
         if ($section['type'] === 'image' && $request->hasFile($field)) {
-           $imageName = time().'_'.uniqid().'.'.$request->icon->extension();
-           
-            
-            $validated[$field] = 'friend_categories/'.$imageName;
 
         // Old image delete
         if (!empty($user->$field)) {
             \Storage::disk('public')->delete($user->$field);
         }
-        $path = $request->file($field)->storeAs('friend_categories', $imageName, 'public');
 
-       
-    }else if(!empty($section['validation_rules']) && $field != 'icon') {
+        $path = $request->file($field)
+                        ->store('admin_users', 'public');
+
+        $validated[$field] = $path;
+    }else if(!empty($section['validation_rules'])) {
             $rules[$field] = explode('|', $section['validation_rules']);
         }
     }
 
+  
+    
     $validated = $request->validate($rules);
-    if(isset($path)) {
-        $validated['icon'] = $path;
-    }
+    
     
 
     if (isset($validated['status'])) {
        $validated['is_active'] = strtolower($validated['status']);
     }
-   
+
     FriendCategory::findOrFail($id)->update($validated);
 
     return redirect()->route('friend-categories.index')

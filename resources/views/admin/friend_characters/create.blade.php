@@ -9,6 +9,20 @@
     <form method="POST" action="{{ route('friend-characters.store') }}" enctype="multipart/form-data">
         @csrf
 
+        {{-- CATEGORY DROPDOWN --}}
+        <div class="mb-3">
+            <label for="friend_category_id" class="form-label">Category <span class="text-danger">*</span></label>
+            <select id="friend_category_id" name="category_id" class="form-control" required>
+                <option value="">-- Select Category --</option>
+                @foreach($categories as $category)
+                    <option value="{{ $category->_id }}">{{ $category->name }}</option>
+                @endforeach
+            </select>
+            @error('friend_category_id')
+                <small class="text-danger">{{ $message }}</small>
+            @enderror
+        </div>
+
         @foreach($form->schema as $section)
 
             @php
@@ -19,6 +33,7 @@
                 <label class="form-label">
                     {{ $section['section_label'] }}
                 </label>
+                <!-- Add this dropdown in your form -->
 
                 {{-- TEXT / PASSWORD --}}
                 @if($section['type'] == 'text')
